@@ -21,10 +21,11 @@ $(BUILD)/%.o: src/%.c | $(BUILD)
 $(BUILD):
 	mkdir -p $(BUILD)
 
-test: $(BUILD)/test_parser $(BUILD)/test_elf $(BUILD)/tinyelf hello_print
+test: $(BUILD)/test_parser $(BUILD)/test_elf $(BUILD)/tinyelf hello_print hello_static hello_dynamic
 	./$(BUILD)/test_parser
 	./$(BUILD)/test_elf
 	test "$$(./$(BUILD)/tinyelf ./$(BUILD)/hello_print 2>/dev/null)" = "hello from tinyelf"
+	sh tests/run_static.sh $(BUILD)
 
 clean:
 	rm -rf $(BUILD)
@@ -37,5 +38,12 @@ hello_print: tests/hello_print.S | $(BUILD)
 	$(CC) -c $< -o $(BUILD)/hello_print.o
 	ld $(BUILD)/hello_print.o -o $(BUILD)/hello_print
 
-.PHONY: all test clean hello hello_print
+# An ordinary C program linked statically against libc.
+hello_static: tests/hello_static.c | $(BUILD)
+	$(CC) $(CFLAGS) -static -no-pie $< -o $(BUILD)/hello_static
+
+hello_dynamic: tests/hello_static.c | $(BUILD)
+	$(CC) $(CFLAGS) -fno-pie -no-pie $< -o $(BUILD)/hello_dynamic
+
+.PHONY: all test clean hello hello_print hello_static hello_dynamic
 all: $(BUILD)/tinyelf

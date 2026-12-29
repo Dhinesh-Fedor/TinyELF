@@ -37,7 +37,9 @@ static void test_truncated_input(void) {
   assert(write(fd, &e, sizeof(e)) == (ssize_t)sizeof(e));
   close(fd);
 
-  assert(elf_load(path) == -1);
+  char *argv[] = {path, NULL};
+  char *envp[] = {NULL};
+  assert(elf_load(path, argv, envp) == -1);
   assert(elf_info(path) == -1);
   unlink(path);
 }

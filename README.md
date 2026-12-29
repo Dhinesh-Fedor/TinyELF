@@ -1,6 +1,6 @@
 # TinyELF
 
-Minimal ELF64 loader for Linux x86-64. Parses, validates, and maps static non-PIE executables and then jumps into their entry point with a minimal process stack.
+Minimal ELF64 loader for Linux x86-64. Parses, validates, and maps static non-PIE executables and then jumps into their entry point with a newly built process stack.
 
 ## Features
 
@@ -11,7 +11,7 @@ Minimal ELF64 loader for Linux x86-64. Parses, validates, and maps static non-PI
 - BSS mapping
 - ELF permission handling
 - ELF information mode
-- Minimal process entry stack (argc, argv, envp)
+- Process entry stack (argc, argv, envp, auxiliary vector)
 - Entry-point execution via direct jump
 
 ## Architecture
@@ -61,8 +61,10 @@ Inspect an ELF:
 Load, map, and run a supported executable:
 
 ```bash
-./build/tinyelf ./binary
+./build/tinyelf ./binary [args...]
 ```
+
+The arguments and the current environment are passed to the program.
 
 Try it with the bundled fixtures:
 
@@ -76,8 +78,7 @@ segments mapped; entry point: 0x401000
 hello from tinyelf
 ```
 
-The loader maps the program's `PT_LOAD` segments and then transfers control to its ELF entry point. The entry code is expected to be a freestanding program (static non-PIE `ET_EXEC`) that sets up its own exit path, e.g. via the
-`exit`/`write` syscalls as in `tests/hello_print.S`.
+The loader maps the program's `PT_LOAD` segments and then transfers control to its ELF entry point. The program must be a static non-PIE `ET_EXEC`. It can be freestanding, like `tests/hello_print.S`, or a C program linked with `gcc -static -no-pie`, like `tests/hello_static.c`.
 
 ## Tests
 
@@ -91,22 +92,23 @@ The test suite covers:
 - Virtual-address overflow and alignment
 - BSS zero-initialization
 - BSS-only segments with nonzero page offsets
-- Execution of the bundled sample
+- Execution of the bundled freestanding sample
+- A static C program: arguments, environment, auxiliary vector, heap, and exit status
+- Rejection of dynamically linked executables
+
+The static C test needs the static version of libc.
 
 ## Limitations
 
 - Static non-PIE ELF64 only
 - No dynamic linker support
 - No PIE support
-- Minimal inital stact setup: no auxiliary vector, no extra argv, no envp propagation
 
 ## Future Work
 
 - PIE support
 - PT_INTERP handling
 - Dynamic linking
-- Auxiliary vector setup
-- Full argc/argv/envp pass-through
 
 ## License
 
