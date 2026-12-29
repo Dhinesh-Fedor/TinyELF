@@ -33,7 +33,7 @@ Loader
 ```text
 include/       Public module interfaces
 src/           Parser, validation, mapping, loader, CLI
-tests/         Parser test and assembly fixture
+tests/         Unit tests, assembly fixtures, and a static C test program
 build/         Object files and final binaries (generated)
 ```
 
@@ -101,7 +101,7 @@ The static C test needs the static version of libc.
 ## Limitations
 
 - Static non-PIE ELF64 only
-- No dynamic linker support
+- No dynamic linker support; dynamically linked executables are rejected
 - No PIE support
 
 ## Future Work
